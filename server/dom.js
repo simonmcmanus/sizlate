@@ -9,8 +9,9 @@ exports.load = function (str) {
 }
 
 exports.find = function ($item, selector) {
-  // returns an array to be consistent with cheerio find. 
-  return [$item.find(selector)]
+  // returns an array of single nodes, as the browser does.
+  var $found = $item.find(selector)
+  return $found.toArray().map(function (_, i) { return $found.eq(i) })
 }
 
 // jqueryify node
@@ -48,6 +49,10 @@ exports.clone = function ($node) {
 
 exports.append = function ($parent, $node) {
   return $parent.append($node)
+}
+
+exports.before = function ($node, $newNode) {
+  return $node.before($newNode)
 }
 
 exports.parent = function ($node) {
