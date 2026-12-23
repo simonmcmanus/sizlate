@@ -30,16 +30,30 @@ exports.setMarkup = function ($node, markup) {
 exports.get = function (item) {
   return item
 }
+
+exports.getHTML = function ($node) {
+  return $node.innerHTML
+}
+
+// null removes the attribute, and undefined leaves it alone, as cheerio does.
 exports.setAttribute = function ($node, attribute, value) {
-  $node.setAttribute(attribute, value)
+  if (value === null) {
+    $node.removeAttribute(attribute)
+  } else if (value !== undefined) {
+    $node.setAttribute(attribute, value)
+  }
 }
 
 exports.getAttribute = function ($node, attribute) {
-  return $node.getAttribute(attribute)
+  var value = $node.getAttribute(attribute)
+  return value === null ? undefined : value
 }
 
 exports.addClass = function ($node, className) {
-  $node.classList.add(className)
+  if (typeof className !== 'string') return
+  className.split(/\s+/).filter(Boolean).forEach(function (name) {
+    $node.classList.add(name)
+  })
 }
 
 exports.clone = function ($node) {
@@ -62,12 +76,13 @@ exports.getTag = function ($node) {
   return $node.tagName.toUpperCase()
 }
 
+// textContent and not innerText, which turns new lines into <br> and depends on the styles of the page.
 exports.getText = function ($node) {
-  return $node.innerText
+  return $node.textContent
 }
 
 exports.setText = function ($node, value) {
-  $node.innerText = value
+  $node.textContent = value
   return $node
 }
 
@@ -78,5 +93,5 @@ exports.query = function ($node, selector) {
 
 exports.newValue = function ($node, selectors) {
   var newText = newValue(exports.getText($node), selectors)
-  exports.setText($node, newText)
+  if (newText !== undefined && newText !== null) exports.setText($node, newText)
 }

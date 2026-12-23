@@ -27,6 +27,10 @@ exports.setMarkup = function ($node, html) {
   $node.html(html)
 }
 
+exports.getHTML = function ($node) {
+  return $node.html()
+}
+
 exports.setAttribute = function ($node, attribute, value) {
   $node.attr(attribute, value)
 }
@@ -79,6 +83,6 @@ exports.newValue = function ($node, selectors) {
   $node.each(function (i, node) {
     const $subNode = $node._root.find(node)    
      var newText = newValue(exports.getText($subNode), selectors)
-     exports.setText($subNode, newText)
+     if (newText !== undefined && newText !== null) exports.setText($subNode, newText)
   })
 }
