@@ -162,12 +162,22 @@ describe('When given innerText', function () {
 })
 
 describe('When given a plain string', function () {
-  it('it should add it as HTML', function () {
-    expect(sizlate.render('<p></p>', { p: 'a <b>bold</b> move' })).toEqual('<p>a <b>bold</b> move</p>')
+  it('it should add it as text, and escape any HTML', function () {
+    expect(sizlate.render('<p></p>', { p: 'a <b>bold</b> move' })).toEqual('<p>a &lt;b&gt;bold&lt;/b&gt; move</p>')
+  })
+
+  it('it should do the same in a list', function () {
+    expect(sizlate.render('<p></p>', { p: ['<i>', '&'] })).toEqual('<p>&lt;i&gt;</p><p>&amp;</p>')
   })
 
   it('it should leave the node alone when the string is empty', function () {
     expect(sizlate.render('<p>old</p>', { p: '' })).toEqual('<p>old</p>')
+  })
+})
+
+describe('When given innerHTML', function () {
+  it('it should add it as HTML', function () {
+    expect(sizlate.render('<p></p>', { p: { innerHTML: 'a <b>bold</b> move' } })).toEqual('<p>a <b>bold</b> move</p>')
   })
 })
 
