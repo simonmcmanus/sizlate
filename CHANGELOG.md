@@ -9,7 +9,8 @@
 
 ### Fixed
 
-- A whole page keeps its doctype, `<html>`, `<head>` and `<body>`. 5.0.0 dropped them.
+- Really uses Cheerio 1. The published 5.0.0 was packed with Cheerio 0.22, and functions and regular expressions did nothing on `innerText` there.
+- A whole page keeps its doctype, `<html>`, `<head>` and `<body>`, which the code in 5.0.0 would drop with Cheerio 1.
 - Repeated items stay where the original was, and no longer move to the end of their parent.
 - A repeated item at the top level of the template is no longer lost.
 - When an array's selector matches in several places, each place gets the list once.
@@ -26,8 +27,8 @@
 
 ### Changed
 
-- The package holds only the files it needs, and Cheerio is installed as a normal dependency and not bundled.
+- The package holds only the files it needs, and Cheerio is installed as a normal dependency and not bundled. It stays on 1.0, as later versions don't run on Node 18.
 
 ## 5.0.0
 
-- Uses Cheerio 1, and needs Node 18 or later.
+- Needs Node 18 or later. Meant to use Cheerio 1: see 5.1.0.
