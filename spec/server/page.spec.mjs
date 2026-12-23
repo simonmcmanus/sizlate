@@ -20,3 +20,10 @@ describe('Given part of a page', function () {
     expect(sizlate.render('<tr><td></td></tr>', { td: 'Hi' })).toEqual('<tr><td>Hi</td></tr>')
   })
 })
+
+describe('Given a script', function () {
+  it('should not escape text inside it, so JSON stays readable', function () {
+    var out = sizlate.render('<script type="application/ld+json"></script>', { script: '{"a":"b & c"}' })
+    expect(out).toEqual('<script type="application/ld+json">{"a":"b & c"}</script>')
+  })
+})
