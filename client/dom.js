@@ -1,6 +1,6 @@
 'use strict'
 
-var newValue = require('../lib/new-value')
+// The browser's version of server/dom.js.
 
 exports.load = function (html) {
   var template = document.createElement('div')
@@ -8,34 +8,39 @@ exports.load = function (html) {
   return template
 }
 
-exports.init = function (str) {
-  return str
+// what render gives back: the same type that it was given.
+exports.output = function ($root, isString) {
+  return isString ? $root.innerHTML : $root
 }
 
-exports.find = function ($domNode, selector) {
-  return $domNode.querySelectorAll(selector)
+// returns an array of single nodes.
+exports.find = function ($node, selector) {
+  return Array.from($node.querySelectorAll(selector))
 }
 
-// only available in the browser
-exports.getMarkup = function ($page) {
-  var container = document.createElement('div')
-  container.appendChild($page.cloneNode(true))
-  return container.innerHTML
+exports.getMarkup = function ($node) {
+  return $node.innerHTML
 }
 
 exports.setMarkup = function ($node, markup) {
   $node.innerHTML = markup
 }
 
-exports.get = function (item) {
-  return item
+// textContent and not innerText, which turns new lines into <br> and depends on the styles of the page.
+exports.getText = function ($node) {
+  return $node.textContent
 }
 
-exports.getHTML = function ($node) {
-  return $node.innerHTML
+exports.setText = function ($node, text) {
+  $node.textContent = text
 }
 
-// null removes the attribute, and undefined leaves it alone, as cheerio does.
+exports.getAttribute = function ($node, attribute) {
+  var value = $node.getAttribute(attribute)
+  return value === null ? undefined : value
+}
+
+// null removes the attribute, and undefined leaves it alone.
 exports.setAttribute = function ($node, attribute, value) {
   if (value === null) {
     $node.removeAttribute(attribute)
@@ -44,54 +49,26 @@ exports.setAttribute = function ($node, attribute, value) {
   }
 }
 
-exports.getAttribute = function ($node, attribute) {
-  var value = $node.getAttribute(attribute)
-  return value === null ? undefined : value
-}
-
 exports.addClass = function ($node, className) {
-  if (typeof className !== 'string') return
-  className.split(/\s+/).filter(Boolean).forEach(function (name) {
-    $node.classList.add(name)
-  })
-}
-
-exports.clone = function ($node) {
-  return $node.cloneNode(true)
-}
-
-exports.append = function ($parent, $node) {
-  return $parent.appendChild($node)
-}
-
-exports.before = function ($node, $newNode) {
-  return $node.parentNode.insertBefore($newNode, $node)
-}
-
-exports.parent = function ($node) {
-  return $node.parentNode
+  if (className && typeof className === 'string') {
+    className.split(/\s+/).filter(Boolean).forEach(function (name) {
+      $node.classList.add(name)
+    })
+  }
 }
 
 exports.getTag = function ($node) {
   return $node.tagName.toUpperCase()
 }
 
-// textContent and not innerText, which turns new lines into <br> and depends on the styles of the page.
-exports.getText = function ($node) {
-  return $node.textContent
+exports.clone = function ($node) {
+  return $node.cloneNode(true)
 }
 
-exports.setText = function ($node, value) {
-  $node.textContent = value
-  return $node
+exports.before = function ($node, $newNode) {
+  $node.parentNode.insertBefore($newNode, $node)
 }
 
-exports.query = function ($node, selector) {
-  return $node.querySelector(selector)
-}
-
-
-exports.newValue = function ($node, selectors) {
-  var newText = newValue(exports.getText($node), selectors)
-  if (newText !== undefined && newText !== null) exports.setText($node, newText)
+exports.remove = function ($node) {
+  $node.remove()
 }

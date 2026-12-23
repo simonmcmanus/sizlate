@@ -21,7 +21,8 @@ module.exports = function (config) {
   
       // list of files / patterns to load in the browser
       files: [
-       './spec/**.spec.mjs',
+       './spec/*.spec.mjs',
+       './spec/client/*.spec.mjs',
       ],
 
   
@@ -29,7 +30,8 @@ module.exports = function (config) {
       exclude: [
       ],
       preprocessors: {
-        './spec/**.spec.mjs': 'rollup'
+        './spec/*.spec.mjs': 'rollup',
+        './spec/client/*.spec.mjs': 'rollup'
       },
       plugins: [
         'karma-rollup',

@@ -212,7 +212,7 @@ It also needs Node 20.18.1 or later. The [changelog](CHANGELOG.md) lists everyth
 ## Developing
 
 - `npm run test:server` runs the tests in Node.
-- `npm run test:client` runs them in Chrome. Tests in `spec` run in both, and those in `spec/server` only in Node.
+- `npm run test:client` runs them in Chrome. Tests in `spec` run in both, and those in `spec/server` and `spec/client` in one.
 - `npm run build` makes the two browser files, which are kept in the repo. Run it before each release.
 
 There are more examples in [/examples](examples), and changes are listed in the [changelog](CHANGELOG.md).

@@ -1,6 +1,7 @@
-var cheerio = require('cheerio')
+'use strict'
 
-var newValue = require('../lib/new-value')
+// Every function here has a twin in client/dom.js, which the browser build uses instead.
+var cheerio = require('cheerio')
 
 // Cheerio's default parser drops the doctype, html, head and body unless told that it has a whole page.
 // This one keeps whatever is in the template.
@@ -8,81 +9,64 @@ exports.load = function (str) {
   return cheerio.load(str, { xml: { xmlMode: false } }, false).root()
 }
 
-exports.find = function ($item, selector) {
-  // returns an array of single nodes, as the browser does.
-  var $found = $item.find(selector)
-  return $found.toArray().map(function (_, i) { return $found.eq(i) })
+// what render gives back.
+exports.output = function ($root) {
+  return $root.html()
 }
 
-// jqueryify node
-exports.get = function (item) {
-  return item
+// returns an array of single nodes.
+exports.find = function ($node, selector) {
+  var $found = $node.find(selector)
+  return $found.toArray().map(function (_, i) {
+    return $found.eq(i)
+  })
 }
 
-exports.init = function (item) {
-  return cheerio.load(item, null, false)
-}
-
-exports.setMarkup = function ($node, html) {
-  $node.html(html)
-}
-
-exports.getHTML = function ($node) {
+exports.getMarkup = function ($node) {
   return $node.html()
 }
 
-exports.setAttribute = function ($node, attribute, value) {
-  $node.attr(attribute, value)
-}
-
-exports.getAttribute = function ($node, attribute) {
-  return $node.attr(attribute)
-}
-
-exports.addClass = function ($node, className) {
-  $node.addClass(className)
-}
-
-exports.addClass = function ($node, className) {
-  $node.addClass(className)
-}
-
-exports.clone = function ($node) {
-  return $node.clone()
-}
-
-exports.append = function ($parent, $node) {
-  return $parent.append($node)
-}
-
-exports.before = function ($node, $newNode) {
-  return $node.before($newNode)
-}
-
-exports.parent = function ($node) {
-  return $node.parent()
+exports.setMarkup = function ($node, markup) {
+  $node.html(String(markup))
 }
 
 exports.getText = function ($node) {
   return $node.text()
 }
 
+exports.setText = function ($node, text) {
+  $node.text(String(text))
+}
+
+exports.getAttribute = function ($node, attribute) {
+  return $node.attr(attribute)
+}
+
+// null removes the attribute, and undefined leaves it alone.
+exports.setAttribute = function ($node, attribute, value) {
+  if (value !== undefined) {
+    $node.attr(attribute, value === null ? null : String(value))
+  }
+}
+
+exports.addClass = function ($node, className) {
+  if (className && typeof className === 'string') {
+    $node.addClass(className)
+  }
+}
+
 exports.getTag = function ($node) {
-  return $node[0] && $node[0].name.toUpperCase()
+  return $node[0].name.toUpperCase()
 }
 
-exports.setText = function ($node, value) {
-  return $node.text(value)
+exports.clone = function ($node) {
+  return $node.clone()
 }
 
-exports.query = function ($node, selector) {
-  return $node.find(selector)
+exports.before = function ($node, $newNode) {
+  $node.before($newNode)
 }
 
-exports.newValue = function ($node, selectors) {
-  $node.each(function (i, node) {
-    const $subNode = $node._root.find(node)    
-     var newText = newValue(exports.getText($subNode), selectors)
-     if (newText !== undefined && newText !== null) exports.setText($subNode, newText)
-  })
+exports.remove = function ($node) {
+  $node.remove()
 }
