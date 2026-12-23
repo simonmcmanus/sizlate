@@ -68,8 +68,6 @@ describe('Given a list updateItem with various updateItem types', () => {
         var out = sizlate.render(markup, selectors)
 
         const listItems = out.match(/<li(.*?)\/li>/g)
-        console.log(listItems)
-        
         it('should clone the list item for each update item', () => {
             expect(listItems.length).toEqual(3)
         })

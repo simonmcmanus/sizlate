@@ -1,8 +1,8 @@
 {
     "name": "sizlate",
-    "version": "4.2.1",
+    "version": "5.1.0",
     "license": "MIT",
-    "description": "Templating engine using css selectors.",
+    "description": "HTML templating engine using CSS selectors.",
     "author": "Simon McManus  mcmanus.simon@gmail.com",
     "types": "types.d.ts",
     "repository": {
@@ -39,13 +39,18 @@
     "scripts": {
         "build": "rollup --config ./rollup.config.js",
         "test": "npm run test:server && npm run test:client",
-        "test:server": "jasmine ./spec/*.spec.mjs",
+        "test:server": "jasmine \"./spec/*.spec.mjs\" \"./spec/server/*.spec.mjs\"",
         "test:client": "NODE_ENV=test ./node_modules/karma/bin/karma  start  --single-run",
         "test:watch": "npm run test:client:watch & npm run test:server:watch",
         "test:client:watch": "NODE_ENV=test ./node_modules/karma/bin/karma  start  ",
         "test:server:watch": "node node_modules/jasmine-node/bin/jasmine-node --autotest ./spec/* ./spec/*.spec.mjs"
     },
-    "bundledDependencies": [
-        "cheerio"
+    "files": [
+        "client",
+        "lib",
+        "server",
+        "sizlate-module.mjs",
+        "sizlate-module-min.mjs",
+        "types.d.ts"
     ]
 }
