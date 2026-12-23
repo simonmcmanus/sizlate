@@ -2,8 +2,10 @@ var cheerio = require('cheerio')
 
 var newValue = require('../lib/new-value')
 
+// Cheerio's default parser drops the doctype, html, head and body unless told that it has a whole page.
+// This one keeps whatever is in the template.
 exports.load = function (str) {
-  return cheerio.load(str, null, false).root()
+  return cheerio.load(str, { xml: { xmlMode: false } }, false).root()
 }
 
 exports.find = function ($item, selector) {

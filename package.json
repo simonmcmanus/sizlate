@@ -10,13 +10,13 @@
         "url": "git://github.com/simonmcmanus/sizlate.git"
     },
     "engines": {
-        "node": ">= 18"
+        "node": ">= 20.18.1"
     },
     "@std/esm": "cjs",
     "main": "sizlate.js",
     "module": "sizlate-module.mjs",
     "dependencies": {
-        "cheerio": "1.x.x"
+        "cheerio": "^1.2.0"
     },
     "devDependencies": {
         "@std/esm": "^0.26.0",
@@ -39,13 +39,10 @@
     "scripts": {
         "build": "rollup --config ./rollup.config.js",
         "test": "npm run test:server && npm run test:client",
-        "test:server": "jasmine ./spec/*.spec.mjs",
+        "test:server": "jasmine './spec/*.spec.mjs' './spec/server/*.spec.mjs'",
         "test:client": "NODE_ENV=test ./node_modules/karma/bin/karma  start  --single-run",
         "test:watch": "npm run test:client:watch & npm run test:server:watch",
         "test:client:watch": "NODE_ENV=test ./node_modules/karma/bin/karma  start  ",
         "test:server:watch": "node node_modules/jasmine-node/bin/jasmine-node --autotest ./spec/* ./spec/*.spec.mjs"
-    },
-    "bundledDependencies": [
-        "cheerio"
-    ]
+    }
 }
