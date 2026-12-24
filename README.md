@@ -45,6 +45,8 @@ sizlate.render('<p></p>', { p: { innerHTML: 'Fish &amp; <b>chips</b>' } })
 
 An empty string clears what is there. To leave the words in the template where they are, give `null`.
 
+The contents of `<script>` and `<style>` can't be escaped in the same way, so Sizlate only stops a string from closing them early. In a script, `<` becomes `\u003c` where it would do that, which means the same inside a JSON or JavaScript string. It is still up to you to build valid JSON or JavaScript, for example with `JSON.stringify`.
+
 ### Objects
 
 ```js
@@ -160,6 +162,8 @@ sizlate.render(document.getElementById('area'), { div: 'new content' })
 ```
 
 A string that holds a whole page, with its `<html>` and `<head>`, only works on the server.
+
+The browser uses its own selector engine, so jQuery extras such as `:first` and `:contains()` only work on the server.
 
 ## API
 

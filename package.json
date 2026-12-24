@@ -12,38 +12,31 @@
     "engines": {
         "node": ">= 20.18.1"
     },
-    "@std/esm": "cjs",
     "main": "sizlate.js",
     "module": "sizlate-module.mjs",
     "dependencies": {
         "cheerio": "^1.2.0"
     },
     "devDependencies": {
-        "@std/esm": "^0.26.0",
         "rollup-plugin-terser": "^7.0.2",
         "@rollup/plugin-alias": "^5.1.0",
         "@rollup/plugin-commonjs": "^11.1.0",
         "@rollup/plugin-node-resolve": "^15.2.3",
         "jasmine": "^4.0.0",
-        "jasmine-node": "~3.0.0",
         "karma": "6.3.16",
-        "karma-browserify": "~8.1.0",
         "karma-chrome-launcher": "~3.2.0",
         "karma-firefox-launcher": "~2.1.2",
         "karma-jasmine": "~3.1.1",
-        "karma-phantomjs-launcher": "1.0.x",
         "karma-rollup": "^1.0.1",
-        "rollup": "^2.7.3",
-        "rollup-plugin-babel-minify": "^10.0.0"
+        "rollup": "^2.7.3"
     },
     "scripts": {
         "build": "rollup --config ./rollup.config.js",
         "test": "npm run test:server && npm run test:client",
         "test:server": "jasmine './spec/*.spec.mjs' './spec/server/*.spec.mjs'",
         "test:client": "NODE_ENV=test ./node_modules/karma/bin/karma  start  --single-run",
-        "test:watch": "npm run test:client:watch & npm run test:server:watch",
         "test:client:watch": "NODE_ENV=test ./node_modules/karma/bin/karma  start  ",
-        "test:server:watch": "node node_modules/jasmine-node/bin/jasmine-node --autotest ./spec/* ./spec/*.spec.mjs"
+        "prepublishOnly": "npm run build"
     },
     "files": [
         "client",

@@ -37,7 +37,6 @@ module.exports = function (config) {
         'karma-rollup',
         'karma-chrome-launcher',
         'karma-firefox-launcher', 
-        'karma-phantomjs-launcher',
         'karma-jasmine'
       ],
       
