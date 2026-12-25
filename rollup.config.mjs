@@ -11,7 +11,7 @@ export const plugins = [
 ]
 
 export default ['sizlate-module.mjs', 'sizlate-module-min.mjs'].map((file) => ({
-    input: 'sizlate.js',
+    input: 'browser.mjs',
     output: { file, format: 'es' },
     plugins: file.includes('-min') ? [...plugins, terser()] : plugins
 }))

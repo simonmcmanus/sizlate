@@ -455,11 +455,11 @@ function requireDoRender () {
 	return doRender;
 }
 
-var classifyKeys;
+var classifyKeys$1;
 var hasRequiredClassifyKeys;
 
 function requireClassifyKeys () {
-	if (hasRequiredClassifyKeys) return classifyKeys;
+	if (hasRequiredClassifyKeys) return classifyKeys$1;
 	hasRequiredClassifyKeys = 1;
 
 	/**
@@ -467,7 +467,7 @@ function requireClassifyKeys () {
 	 * @param {object|object[]} data
 	 * @param {object} [options] - { classifyKeys: false } gives the data back as it was
 	 */
-	classifyKeys = function (data, options) {
+	classifyKeys$1 = function (data, options) {
 	  if (!data || (options && !options.classifyKeys)) {
 	    return data
 	  }
@@ -480,7 +480,7 @@ function requireClassifyKeys () {
 	  };
 	  return Array.isArray(data) ? data.map(classify) : classify(data)
 	};
-	return classifyKeys;
+	return classifyKeys$1;
 }
 
 var hasRequiredSizlate;
@@ -496,4 +496,8 @@ function requireSizlate () {
 var sizlateExports = requireSizlate();
 var sizlate = /*@__PURE__*/getDefaultExportFromCjs(sizlateExports);
 
-export { sizlate as default };
+// Where the browser files are built from. It gives render and classifyKeys their own names to import.
+const render = sizlate.render;
+const classifyKeys = sizlate.classifyKeys;
+
+export { classifyKeys, sizlate as default, render };
