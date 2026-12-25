@@ -8,6 +8,9 @@ See [Upgrading to version 6](README.md#upgrading-to-version-6) for how to update
 
 - Plain strings are escaped. Use `{ innerHTML: '...' }` for HTML.
 - An empty string clears the element. Use `null` to leave it as it is.
+- An object where text is wanted, a `Date` or a function in place of a value now throws. These used to write `[object Object]` or do nothing.
+- A string given to a `<select>` chooses an option, and no longer replaces the options.
+- On the server, rendering a Cheerio node returns the element as well as what is inside it.
 - Needs Node 20.18.1 or later, because Cheerio does.
 - Lists can come out in a different order, as repeated items now stay where the original was. See the first few fixes below.
 
@@ -33,6 +36,13 @@ See [Upgrading to version 6](README.md#upgrading-to-version-6) for how to update
 - `classifyKeys` keeps the order of an array.
 - In the browser, plain `innerText` works, `null` removes an attribute, and `className` takes several classes or none.
 - The type definitions describe the arguments.
+- A string can no longer close a `<script>` or `<style>` early, and is escaped inside a `<noscript>`.
+- `innerHTML` on a `<script>` or `<style>` is written exactly as given. It used to be read as HTML, which broke code with a `<` or an `&amp;` in it.
+- `innerText` on an `<input>` sets its value, as a plain string does.
+- A regular expression with no `value` leaves the content alone. It used to write `[object Object]`.
+- A BigInt is written like a number. It used to be ignored.
+- Characters outside ASCII, such as é and £, are no longer turned into entities.
+- In the browser, table rows are kept, images in a string aren't fetched while rendering, selectors no longer match a wrapper around the string, a selector can start with `>`, and an input or textarea that was typed into shows its new value.
 
 ### Changed
 

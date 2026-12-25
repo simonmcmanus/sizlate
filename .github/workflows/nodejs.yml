@@ -18,13 +18,14 @@ jobs:
         node-version: [20.x, 22.x, 24.x]
 
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v4
     - name: Use Node.js ${{ matrix.node-version }}
-      uses: actions/setup-node@v1
+      uses: actions/setup-node@v4
       with:
         node-version: ${{ matrix.node-version }}
     - run: npm i
     - run: npm run build
-    - run: sudo apt-get install xvfb
-    - run: xvfb-run --auto-servernum npm test
-    
+    - name: Check that the browser files are up to date
+      run: git diff --exit-code --stat -- sizlate-module.mjs sizlate-module-min.mjs
+    - run: npx playwright install --with-deps chromium
+    - run: npm test

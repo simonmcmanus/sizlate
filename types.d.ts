@@ -16,7 +16,7 @@ declare module 'sizlate' {
     [attribute: string]: Attribute | Selectors;
   }
 
-  /** A string is escaped. false removes the element. An array repeats it. */
+  /** A string is escaped, and chooses the option of a <select>. false removes the element. An array repeats it. */
   type Value = string | number | boolean | null | undefined | Update | Value[];
   type Selectors = { [selector: string]: Value };
 
