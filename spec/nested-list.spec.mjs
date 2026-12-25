@@ -49,12 +49,13 @@ describe('Given a list updateItem with various updateItem types', () => {
                     }
                 },
                 {
+                    selectors: {
                         a: {
                             href: 'boo.com/1',
                             innerHTML: 'boo.com/1'
                         }
                     }
-                
+                }
             ]
     
             }
@@ -75,7 +76,7 @@ describe('Given a list updateItem with various updateItem types', () => {
             expect(listItems[0]).toEqual('<li class="item">simple-string</li>')
         })
         it('should up', () => {
-            var expected = `<div id="top"><ul><li class="item">simple-string</li><li class="item"><a href="boo.com/0">boo.com/0</a><span></span></li><li class="item" a="[object Object]"><a href="sd"></a><span></span></li></ul></div>`
+            var expected = `<div id="top"><ul><li class="item">simple-string</li><li class="item"><a href="boo.com/0">boo.com/0</a><span></span></li><li class="item"><a href="boo.com/1">boo.com/1</a><span></span></li></ul></div>`
             expect(out).toEqual(expected)
         })
     

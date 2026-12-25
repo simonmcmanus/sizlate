@@ -18,24 +18,20 @@
         "cheerio": "^1.2.0"
     },
     "devDependencies": {
-        "rollup-plugin-terser": "^7.0.2",
-        "@rollup/plugin-alias": "^5.1.0",
-        "@rollup/plugin-commonjs": "^11.1.0",
-        "@rollup/plugin-node-resolve": "^15.2.3",
-        "jasmine": "^4.0.0",
-        "karma": "6.3.16",
-        "karma-chrome-launcher": "~3.2.0",
-        "karma-firefox-launcher": "~2.1.2",
-        "karma-jasmine": "~3.1.1",
-        "karma-rollup": "^1.0.1",
-        "rollup": "^2.7.3"
+        "@rollup/plugin-alias": "^5.1.1",
+        "@rollup/plugin-commonjs": "^29.1.2",
+        "@rollup/plugin-node-resolve": "^16.1.0",
+        "@rollup/plugin-terser": "^1.1.0",
+        "jasmine": "^5.13.0",
+        "jasmine-core": "^5.13.0",
+        "playwright": "^1.66.1",
+        "rollup": "^4.71.1"
     },
     "scripts": {
-        "build": "rollup --config ./rollup.config.js",
+        "build": "rollup --config",
         "test": "npm run test:server && npm run test:client",
         "test:server": "jasmine './spec/*.spec.mjs' './spec/server/*.spec.mjs'",
-        "test:client": "NODE_ENV=test ./node_modules/karma/bin/karma  start  --single-run",
-        "test:client:watch": "NODE_ENV=test ./node_modules/karma/bin/karma  start  ",
+        "test:client": "node scripts/test-browser.mjs",
         "prepublishOnly": "npm run build"
     },
     "files": [

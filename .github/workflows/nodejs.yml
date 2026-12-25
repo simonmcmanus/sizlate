@@ -27,5 +27,5 @@ jobs:
     - run: npm run build
     - name: Check that the browser files are up to date
       run: git diff --exit-code --stat -- sizlate-module.mjs sizlate-module-min.mjs
-    - run: sudo apt-get install xvfb
-    - run: xvfb-run --auto-servernum npm test
+    - run: npx playwright install --with-deps chromium
+    - run: npm test

@@ -10,8 +10,9 @@ exports.load = function (str) {
 }
 
 // what render gives back.
-exports.output = function ($root) {
-  return $root.html()
+exports.output = function ($root, isString) {
+  // A node that was passed in comes back as itself, and not only what is inside it.
+  return isString ? $root.html() : $root.toString()
 }
 
 // returns an array of single nodes.

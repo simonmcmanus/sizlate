@@ -34,3 +34,14 @@ describe('In the browser, when an input has been typed into', function () {
     expect(input.value).toEqual('given')
   })
 })
+
+describe('In the browser, when a select on the page has been changed', function () {
+  it('shows the option it is given', function () {
+    var div = document.createElement('div')
+    div.innerHTML = '<select><option value="a">A</option><option value="b">B</option></select>'
+    var select = div.querySelector('select')
+    select.value = 'b'
+    sizlate.render(div, { select: 'a' })
+    expect(select.value).toEqual('a')
+  })
+})

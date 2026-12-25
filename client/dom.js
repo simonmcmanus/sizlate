@@ -59,6 +59,9 @@ exports.setAttribute = function ($node, attribute, value) {
     if (attribute === 'value' && $node.tagName === 'INPUT' && $node.type !== 'file') {
       $node.value = value
     }
+    if (attribute === 'selected' && $node.tagName === 'OPTION') {
+      $node.selected = true
+    }
   }
 }
 

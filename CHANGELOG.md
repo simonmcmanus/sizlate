@@ -8,6 +8,9 @@ See [Upgrading to version 6](README.md#upgrading-to-version-6) for how to update
 
 - Plain strings are escaped. Use `{ innerHTML: '...' }` for HTML.
 - An empty string clears the element. Use `null` to leave it as it is.
+- An object where text is wanted, a `Date` or a function in place of a value now throws. These used to write `[object Object]` or do nothing.
+- A string given to a `<select>` chooses an option, and no longer replaces the options.
+- On the server, rendering a Cheerio node returns the element as well as what is inside it.
 - Needs Node 20.18.1 or later, because Cheerio does.
 - Lists can come out in a different order, as repeated items now stay where the original was. See the first few fixes below.
 

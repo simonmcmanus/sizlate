@@ -1,6 +1,10 @@
+var sizlate = {};
+
+var dom$4 = {};
+
 // The browser's version of server/dom.js.
 
-var load = function (html) {
+dom$4.load = function (html) {
   // The contents of a template element are inert: images aren't fetched and their handlers don't run.
   // It also keeps elements such as <tr>, which a div throws away.
   var template = document.createElement('template');
@@ -9,7 +13,7 @@ var load = function (html) {
 };
 
 // what render gives back: the same type that it was given.
-var output = function ($root, isString) {
+dom$4.output = function ($root, isString) {
   if (!isString) {
     return $root
   }
@@ -19,36 +23,36 @@ var output = function ($root, isString) {
 };
 
 // returns an array of single nodes.
-var find = function ($node, selector) {
+dom$4.find = function ($node, selector) {
   // querySelectorAll doesn't take '> a' on its own, as cheerio does.
   var scoped = selector.trim().charAt(0) === '>' ? ':scope ' + selector : selector;
   return Array.from($node.querySelectorAll(scoped))
 };
 
-var getMarkup = function ($node) {
+dom$4.getMarkup = function ($node) {
   return $node.innerHTML
 };
 
-var setMarkup = function ($node, markup) {
+dom$4.setMarkup = function ($node, markup) {
   $node.innerHTML = markup;
 };
 
 // textContent and not innerText, which turns new lines into <br> and depends on the styles of the page.
-var getText = function ($node) {
+dom$4.getText = function ($node) {
   return $node.textContent
 };
 
-var setText$1 = function ($node, text) {
+dom$4.setText = function ($node, text) {
   $node.textContent = text;
 };
 
-var getAttribute = function ($node, attribute) {
+dom$4.getAttribute = function ($node, attribute) {
   var value = $node.getAttribute(attribute);
   return value === null ? undefined : value
 };
 
 // null removes the attribute, and undefined leaves it alone.
-var setAttribute = function ($node, attribute, value) {
+dom$4.setAttribute = function ($node, attribute, value) {
   if (value === null) {
     $node.removeAttribute(attribute);
   } else if (value !== undefined) {
@@ -57,10 +61,13 @@ var setAttribute = function ($node, attribute, value) {
     if (attribute === 'value' && $node.tagName === 'INPUT' && $node.type !== 'file') {
       $node.value = value;
     }
+    if (attribute === 'selected' && $node.tagName === 'OPTION') {
+      $node.selected = true;
+    }
   }
 };
 
-var addClass = function ($node, className) {
+dom$4.addClass = function ($node, className) {
   if (className && typeof className === 'string') {
     className.split(/\s+/).filter(Boolean).forEach(function (name) {
       $node.classList.add(name);
@@ -68,38 +75,23 @@ var addClass = function ($node, className) {
   }
 };
 
-var getTag = function ($node) {
+dom$4.getTag = function ($node) {
   return $node.tagName.toUpperCase()
 };
 
-var clone = function ($node) {
+dom$4.clone = function ($node) {
   return $node.cloneNode(true)
 };
 
-var before = function ($node, $newNode) {
+dom$4.before = function ($node, $newNode) {
   $node.parentNode.insertBefore($newNode, $node);
 };
 
-var remove = function ($node) {
+dom$4.remove = function ($node) {
   $node.remove();
 };
 
-var dom = {
-	load: load,
-	output: output,
-	find: find,
-	getMarkup: getMarkup,
-	setMarkup: setMarkup,
-	getText: getText,
-	setText: setText$1,
-	getAttribute: getAttribute,
-	setAttribute: setAttribute,
-	addClass: addClass,
-	getTag: getTag,
-	clone: clone,
-	before: before,
-	remove: remove
-};
+var dom$3 = dom$4;
 
 // A browser doesn't decode entities inside these elements, so text can't be escaped in the usual
 // way. Break up anything that would end the element early instead.
@@ -114,23 +106,73 @@ var rawText = {
   XMP: [/<(?=\/xmp)/gi, '&lt;']
 };
 
+var optionValue = function ($option) {
+  var value = dom$3.getAttribute($option, 'value');
+  return value === undefined ? dom$3.getText($option).trim() : value
+};
+
+// Chooses the option with this value, and says whether there was one.
+var choose = function ($select, value) {
+  var options = dom$3.find($select, 'option');
+  var match = options.filter(($option) => optionValue($option) === value)[0];
+  if (!match) {
+    return false
+  }
+  // The others first, because a browser picks an option for itself when the chosen one is let go.
+  options.forEach(($option) => {
+    if ($option !== match) {
+      dom$3.setAttribute($option, 'selected', null);
+    }
+  });
+  dom$3.setAttribute(match, 'selected', '');
+  return true
+};
+
 /**
- * Puts text into a node. In the case of an input that means its value.
+ * The text of a node, as setText would write it.
+ */
+var getText = function ($node) {
+  switch (dom$3.getTag($node)) {
+    case 'INPUT':
+      return dom$3.getAttribute($node, 'value') || ''
+    case 'SELECT':
+      var options = dom$3.find($node, 'option');
+      var chosen = options.filter(($option) => dom$3.getAttribute($option, 'selected') !== undefined)[0] || options[0];
+      return chosen ? optionValue(chosen) : ''
+    default:
+      return dom$3.getText($node)
+  }
+};
+
+/**
+ * Puts text into a node. In the case of an input that means its value, and in the case of a select
+ * it means the option to choose.
  * @param {object} $node - a single dom node
  * @param {string|number} text - it is escaped
+ * @param {function|null} warn
+ * @param {string[]} path - the selectors that led to $node
  */
-var setText = function ($node, text) {
-  var tag = dom.getTag($node);
+var setText = function ($node, text, warn, path) {
+  var tag = dom$3.getTag($node);
   if (tag === 'INPUT') {
-    dom.setAttribute($node, 'value', text);
+    dom$3.setAttribute($node, 'value', text);
+    return
+  }
+  if (tag === 'SELECT') {
+    var value = String(text);
+    if (!choose($node, value) && warn && value !== '') {
+      warn(path.concat('option with value ' + value));
+    }
     return
   }
   var raw = rawText[tag];
-  dom.setText($node, raw ? String(text).replace(raw[0], raw[1]) : text);
+  dom$3.setText($node, raw ? String(text).replace(raw[0], raw[1]) : text);
 };
 
+var text$2 = { get: getText, set: setText };
+
 // given a regex or function updates the value.
-var newValue = function (oldValue, newValue) {
+var newValue$1 = function (oldValue, newValue) {
   if (newValue && newValue.regex) {
     if (newValue.value === undefined) {
       return oldValue
@@ -141,6 +183,24 @@ var newValue = function (oldValue, newValue) {
   return typeof newValue === 'function' ? newValue(oldValue) : newValue
 };
 
+/**
+ * Stops '[object Object]' being written into a page, which is nearly always a missing 'selectors'.
+ * @param {*} value - what is about to be written
+ * @param {string} key - eg innerText, or the name of an attribute
+ * @param {string[]} path - the selectors that led here
+ */
+var checkWritable$1 = function (value, key, path) {
+  if (value && typeof value === 'object' && /^\[object \w+\]$/.test(String(value))) {
+    throw new TypeError('Sizlate: "' + path.join(' > ') + '" was given an object for "' + key +
+      '". To fill in elements inside it, put them under "selectors".')
+  }
+};
+
+var newValue = newValue$1;
+var text$1 = text$2;
+var checkWritable = checkWritable$1;
+var dom$2 = dom$4;
+
 var isGiven = function (value) {
   return value !== undefined && value !== null
 };
@@ -149,8 +209,14 @@ var isGiven = function (value) {
  * Given the data part of a selector object, update the dom node.
  * @param {object} $node - a single dom node
  * @param {object} obj - eg { className: 'bacon', href: '/', innerText: 'hello' }
+ * @param {function|null} warn
+ * @param {string[]} path - the selectors that led to $node
  */
-var updateNodeWithObject = function ($node, obj) {
+var updateNodeWithObject$1 = function ($node, obj, warn, path) {
+  var checked = (result, key) => {
+    checkWritable(result, key, path);
+    return result
+  };
   Object.keys(obj).forEach(function (key) {
     var value = obj[key];
     if (key === 'selectors' || value === undefined) {
@@ -158,43 +224,55 @@ var updateNodeWithObject = function ($node, obj) {
     }
     switch (key) {
       case 'className':
-        dom.addClass($node, newValue(dom.getAttribute($node, 'class'), value));
+        dom$2.addClass($node, checked(newValue(dom$2.getAttribute($node, 'class'), value), key));
         break
       case 'innerHTML':
-        var markup = newValue(dom.getMarkup($node), value);
+        var markup = checked(newValue(dom$2.getMarkup($node), value), key);
         if (isGiven(markup)) {
-          dom.setMarkup($node, markup);
+          dom$2.setMarkup($node, markup);
         }
         break
       case 'innerText':
-        var old = dom.getTag($node) === 'INPUT' ? dom.getAttribute($node, 'value') || '' : dom.getText($node);
-        var text = newValue(old, value);
-        if (isGiven(text)) {
-          setText($node, text);
+        var words = checked(newValue(text$1.get($node), value), key);
+        if (isGiven(words)) {
+          text$1.set($node, words, warn, path);
         }
         break
       default:
-        dom.setAttribute($node, key, newValue(dom.getAttribute($node, key), value));
+        dom$2.setAttribute($node, key, checked(newValue(dom$2.getAttribute($node, key), value), key));
     }
   });
   return $node
 };
+
+var text = text$2;
+var updateNodeWithObject = updateNodeWithObject$1;
+var dom$1 = dom$4;
 
 // Values that ask for nothing to be added, so it doesn't matter if there is nowhere to put them.
 var addsNothing = (values) =>
   values === undefined || values === null || values === false || values === '' ||
   (Array.isArray(values) && values.length === 0);
 
+var isPlainObject = (value) => {
+  var prototype = Object.getPrototypeOf(value);
+  return prototype === null || Object.getPrototypeOf(prototype) === null
+};
+
+var cannotUse = (what, path) => {
+  throw new TypeError('Sizlate: "' + path.join(' > ') + '" was given ' + what)
+};
+
 /**
  * Repeats the node once for each value, in the place where the node was.
  */
 var updateWithArray = ($node, values, warn, path) => {
   values.forEach((value) => {
-    var $newNode = dom.clone($node);
-    dom.before($node, $newNode);
+    var $newNode = dom$1.clone($node);
+    dom$1.before($node, $newNode);
     updateWithValue($newNode, value, warn, path);
   });
-  dom.remove($node);
+  dom$1.remove($node);
 };
 
 /**
@@ -209,11 +287,11 @@ var updateWithValue = ($node, values, warn, path) => {
     case 'string':
     case 'number':
     case 'bigint':
-      setText($node, values);
+      text.set($node, values, warn, path);
       break
     case 'boolean':
       if (values === false) {
-        dom.remove($node);
+        dom$1.remove($node);
       }
       break
     case 'object':
@@ -221,11 +299,18 @@ var updateWithValue = ($node, values, warn, path) => {
         updateWithArray($node, values, warn, path);
         break
       }
-      if (values.selectors) {
-        updateNode($node, values.selectors, warn, path);
+      // A Date, a Map and the like have no keys to apply, so they would be quietly ignored.
+      if (!isPlainObject(values) && Object.keys(values).length === 0) {
+        cannotUse('a ' + values.constructor.name + '. Turn it into a string first.', path);
       }
-      updateNodeWithObject($node, values);
+      if (values.selectors) {
+        updateNode$1($node, values.selectors, warn, path);
+      }
+      updateNodeWithObject($node, values, warn, path);
       break
+    case 'function':
+    case 'symbol':
+      cannotUse('a ' + typeof values + '. To change what is there, use { innerText: fn }.', path);
   }
 };
 
@@ -235,10 +320,10 @@ var updateWithValue = ($node, values, warn, path) => {
  * @param {function|null} warn - called with the path of a selector that matches nothing
  * @param {string[]} [path] - the selectors that led to $node
  */
-var updateNode = ($node, selectors, warn, path) => {
+var updateNode$1 = ($node, selectors, warn, path) => {
   Object.entries(selectors).forEach(([selector, values]) => {
     var here = (path || []).concat(selector);
-    var found = dom.find($node, selector);
+    var found = dom$1.find($node, selector);
     if (warn && found.length === 0 && !addsNothing(values)) {
       warn(here);
     }
@@ -246,7 +331,7 @@ var updateNode = ($node, selectors, warn, path) => {
   });
 };
 
-var updateNode_1 = updateNode;
+var updateNode_1 = updateNode$1;
 
 /**
  * Builds the function called when a selector matches nothing.
@@ -270,6 +355,10 @@ var warn = function (warn) {
   }
 };
 
+var dom = dom$4;
+var updateNode = updateNode_1;
+var createWarner = warn;
+
 /**
  * @param {string|object} source - html, or a dom node
  * @param {object|object[]} selectors - eg { a: 'hello', li: [{}, 'li'] }
@@ -282,10 +371,10 @@ var doRender = function (source, selectors, options) {
 
   var isString = typeof source === 'string';
   var $root = isString ? dom.load(source) : source; // otherwise its already a dom obj
-  var warn$1 = warn(options && options.warn)
+  var warn = createWarner(options && options.warn)
 
   ;[].concat(selectors).forEach(function (set) {
-    updateNode_1($root, set, warn$1);
+    updateNode($root, set, warn);
   });
 
   return dom.output($root, isString)
@@ -310,12 +399,7 @@ var classifyKeys$1 = function (data, options) {
   return Array.isArray(data) ? data.map(classify) : classify(data)
 };
 
-var render = doRender;
-var classifyKeys = classifyKeys$1;
-
-var sizlate = {
-	render: render,
-	classifyKeys: classifyKeys
-};
+var render = sizlate.render = doRender;
+var classifyKeys = sizlate.classifyKeys = classifyKeys$1;
 
 export { classifyKeys, sizlate as default, render };
