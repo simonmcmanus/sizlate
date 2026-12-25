@@ -22,8 +22,10 @@ exports.output = function ($root, isString) {
 
 // returns an array of single nodes.
 exports.find = function ($node, selector) {
-  // querySelectorAll doesn't take '> a' on its own, as cheerio does.
-  var scoped = selector.trim().charAt(0) === '>' ? ':scope ' + selector : selector
+  // querySelectorAll doesn't take '> a' on its own, as cheerio does. Anything in quotes or brackets is skipped.
+  var scoped = selector.replace(/"[^"]*"|'[^']*'|\((?:[^()]|\([^()]*\))*\)|(^|,)\s*(?=>)/g, function (match, start) {
+    return start === undefined ? match : match + ':scope '
+  })
   return Array.from($node.querySelectorAll(scoped))
 }
 
@@ -42,6 +44,10 @@ exports.getText = function ($node) {
 
 exports.setText = function ($node, text) {
   $node.textContent = text
+  // As with an input, below.
+  if ($node.tagName === 'TEXTAREA') {
+    $node.value = text
+  }
 }
 
 exports.getAttribute = function ($node, attribute) {

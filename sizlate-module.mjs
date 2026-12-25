@@ -34,8 +34,10 @@ function requireDom () {
 
 	// returns an array of single nodes.
 	dom.find = function ($node, selector) {
-	  // querySelectorAll doesn't take '> a' on its own, as cheerio does.
-	  var scoped = selector.trim().charAt(0) === '>' ? ':scope ' + selector : selector;
+	  // querySelectorAll doesn't take '> a' on its own, as cheerio does. Anything in quotes or brackets is skipped.
+	  var scoped = selector.replace(/"[^"]*"|'[^']*'|\((?:[^()]|\([^()]*\))*\)|(^|,)\s*(?=>)/g, function (match, start) {
+	    return start === undefined ? match : match + ':scope '
+	  });
 	  return Array.from($node.querySelectorAll(scoped))
 	};
 
@@ -54,6 +56,10 @@ function requireDom () {
 
 	dom.setText = function ($node, text) {
 	  $node.textContent = text;
+	  // As with an input, below.
+	  if ($node.tagName === 'TEXTAREA') {
+	    $node.value = text;
+	  }
 	};
 
 	dom.getAttribute = function ($node, attribute) {
@@ -114,6 +120,7 @@ function requireText () {
 
 	// A browser doesn't decode entities inside these elements, so text can't be escaped in the usual
 	// way. Break up anything that would end the element early instead.
+	// noscript isn't here, as server/dom.js escapes it.
 	var rawText = {
 	  // \u003c means the same as < inside a string in JSON or JavaScript.
 	  SCRIPT: [/<(?=\/?script)/gi, '\\u003c'],
@@ -121,7 +128,6 @@ function requireText () {
 	  IFRAME: [/<(?=\/iframe)/gi, '&lt;'],
 	  NOEMBED: [/<(?=\/noembed)/gi, '&lt;'],
 	  NOFRAMES: [/<(?=\/noframes)/gi, '&lt;'],
-	  NOSCRIPT: [/<(?=\/noscript)/gi, '&lt;'],
 	  XMP: [/<(?=\/xmp)/gi, '&lt;']
 	};
 
@@ -473,7 +479,7 @@ function requireClassifyKeys () {
 	  }
 	  var classify = function (item) {
 	    var classified = {};
-	    Object.keys(item).forEach(function (key) {
+	    Object.keys(item || {}).forEach(function (key) {
 	      classified['.' + key] = item[key];
 	    });
 	    return classified

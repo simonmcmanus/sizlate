@@ -22,9 +22,29 @@ describe('In the browser, when rendering a string', function () {
     var out = sizlate.render('<ul><li><a></a></li></ul>', { li: { selectors: { '> a': 'x' } } })
     expect(out).toEqual('<ul><li><a>x</a></li></ul>')
   })
+
+  it('accepts > after a comma too, and leaves it alone inside brackets', function () {
+    var html = '<ul><li><i></i><b></b></li></ul>'
+    expect(sizlate.render(html, { li: { selectors: { '> i, > b': 'x' } } })).toEqual('<ul><li><i>x</i><b>x</b></li></ul>')
+    expect(sizlate.render(html, { 'li:has(> u, > b)': 'x' })).toEqual('<ul><li>x</li></ul>')
+  })
+
+  it('escapes a string inside a noscript', function () {
+    expect(sizlate.render('<noscript></noscript>', { noscript: '</noscript><b>' }))
+      .toEqual('<noscript>&lt;/noscript&gt;&lt;b&gt;</noscript>')
+  })
 })
 
 describe('In the browser, when an input has been typed into', function () {
+  it('shows the new text of a textarea', function () {
+    var div = document.createElement('div')
+    div.innerHTML = '<textarea></textarea>'
+    var textarea = div.querySelector('textarea')
+    textarea.value = 'typed'
+    sizlate.render(div, { textarea: 'given' })
+    expect(textarea.value).toEqual('given')
+  })
+
   it('shows the new value', function () {
     var div = document.createElement('div')
     div.innerHTML = '<input>'

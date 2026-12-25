@@ -83,7 +83,7 @@ A string given to a `<select>` chooses the option with that value, or with that 
 sizlate.render('<select><option value="gb">Britain</option><option value="fr">France</option></select>', {
   select: 'fr'
 })
-// <select><option value="gb">Britain</option><option value="fr" selected="">France</option></select>
+// <select><option value="gb">Britain</option><option value="fr" selected>France</option></select>
 ```
 
 To fill a dropdown, give its `option` an array:
