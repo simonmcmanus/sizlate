@@ -3,19 +3,28 @@
 // The browser's version of server/dom.js.
 
 exports.load = function (html) {
-  var template = document.createElement('div')
+  // The contents of a template element are inert: images aren't fetched and their handlers don't run.
+  // It also keeps elements such as <tr>, which a div throws away.
+  var template = document.createElement('template')
   template.innerHTML = html.trim()
-  return template
+  return template.content
 }
 
 // what render gives back: the same type that it was given.
 exports.output = function ($root, isString) {
-  return isString ? $root.innerHTML : $root
+  if (!isString) {
+    return $root
+  }
+  var template = document.createElement('template')
+  template.content.appendChild($root)
+  return template.innerHTML
 }
 
 // returns an array of single nodes.
 exports.find = function ($node, selector) {
-  return Array.from($node.querySelectorAll(selector))
+  // querySelectorAll doesn't take '> a' on its own, as cheerio does.
+  var scoped = selector.trim().charAt(0) === '>' ? ':scope ' + selector : selector
+  return Array.from($node.querySelectorAll(scoped))
 }
 
 exports.getMarkup = function ($node) {
@@ -46,6 +55,13 @@ exports.setAttribute = function ($node, attribute, value) {
     $node.removeAttribute(attribute)
   } else if (value !== undefined) {
     $node.setAttribute(attribute, value)
+    // Once someone has typed into an input, its value attribute no longer changes what it shows.
+    if (attribute === 'value' && $node.tagName === 'INPUT' && $node.type !== 'file') {
+      $node.value = value
+    }
+    if (attribute === 'selected' && $node.tagName === 'OPTION') {
+      $node.selected = true
+    }
   }
 }
 

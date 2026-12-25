@@ -21,11 +21,13 @@ Each selector is given a value, which says what to do with every element it matc
 
 | Value | What happens |
 | --- | --- |
-| A string or number | Becomes the text of the element, or the `value` of an `<input>` |
+| A string or number | Becomes the text of the element, the `value` of an `<input>`, or the chosen option of a `<select>` |
 | An object | Sets text, classes and attributes, or looks inside the element |
 | An array | Repeats the element, once for each value in the array |
 | `false` or `[]` | Removes the element |
 | `null`, `undefined` or `true` | Leaves the element as it is |
+
+Anything else, such as a `Date` or a function, throws an error, so turn a date into a string first. So does an object where text is wanted, as in `{ li: { a: { href: '/' } } }`, which is nearly always a missing `selectors`.
 
 ### Text and HTML
 
@@ -44,6 +46,8 @@ sizlate.render('<p></p>', { p: { innerHTML: 'Fish &amp; <b>chips</b>' } })
 ```
 
 An empty string clears what is there. To leave the words in the template where they are, give `null`.
+
+The contents of `<script>` and `<style>` can't be escaped in the same way, so Sizlate only stops a string from closing them early. In a script, `<` becomes `\u003c` where it would do that, which means the same inside a JSON or JavaScript string. It is still up to you to build valid JSON or JavaScript, for example with `JSON.stringify`.
 
 ### Objects
 
@@ -70,6 +74,23 @@ sizlate.render(html, selectors)
 | Anything else | Sets the attribute of that name. `null` removes it |
 
 `false` is written into an attribute as text, which suits `aria-expanded`. To take off an attribute such as `disabled`, use `null`.
+
+### Dropdowns
+
+A string given to a `<select>` chooses the option with that value, or with that text if it has no value. If there is no such option the choice is left as it was, and `warn` reports it:
+
+```js
+sizlate.render('<select><option value="gb">Britain</option><option value="fr">France</option></select>', {
+  select: 'fr'
+})
+// <select><option value="gb">Britain</option><option value="fr" selected="">France</option></select>
+```
+
+To fill a dropdown, give its `option` an array:
+
+```js
+{ select: { selectors: { option: [{ value: 'gb', innerText: 'Britain' }] } } }
+```
 
 ### Arrays
 
@@ -161,11 +182,13 @@ sizlate.render(document.getElementById('area'), { div: 'new content' })
 
 A string that holds a whole page, with its `<html>` and `<head>`, only works on the server.
 
+The browser uses its own selector engine, so jQuery extras such as `:first` and `:contains()` only work on the server.
+
 ## API
 
 ### `render(html, selectors, options)`
 
-- `html` is a string, a DOM node in the browser, or a Cheerio node on the server. On the server you always get a string back.
+- `html` is a string, a DOM node in the browser, or a Cheerio node on the server. On the server you always get a string back, and for a Cheerio node it includes the element itself.
 - `selectors` is an object, or an array of objects to apply one after another. It isn't changed, so you can use it again.
 - `options.warn` is `true` or a function. See above.
 
@@ -186,7 +209,7 @@ With `{ classifyKeys: false }` it returns the data as it was.
 
 ## Upgrading to version 6
 
-Three things can change what your templates produce.
+Four things can change what your templates produce.
 
 1. **Strings are escaped.** Wherever a string holds HTML, wrap it:
 
@@ -207,12 +230,14 @@ Three things can change what your templates produce.
 
 3. **Repeated items stay in place.** They used to move to the end of their parent, after anything that followed them. If your template or CSS worked around that, take the workaround out.
 
+4. **Values that can't be written now throw.** An object without `selectors` used to write `[object Object]`, and a `Date` or a function did nothing. A string given to a `<select>` now chooses an option, where it used to replace them all.
+
 It also needs Node 20.18.1 or later. The [changelog](CHANGELOG.md) lists everything else.
 
 ## Developing
 
 - `npm run test:server` runs the tests in Node.
-- `npm run test:client` runs them in Chrome. Tests in `spec` run in both, and those in `spec/server` and `spec/client` in one.
+- `npm run test:client` runs them in Chromium. Install it once with `npx playwright install chromium`, or set `CHROME_PATH` to a copy you have. Tests in `spec` run in both, and those in `spec/server` and `spec/client` in one.
 - `npm run build` makes the two browser files, which are kept in the repo. Run it before each release.
 
 There are more examples in [/examples](examples), and changes are listed in the [changelog](CHANGELOG.md).
