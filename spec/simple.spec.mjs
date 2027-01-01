@@ -170,8 +170,9 @@ describe('When given a plain string', function () {
     expect(sizlate.render('<p></p>', { p: ['<i>', '&'] })).toEqual('<p>&lt;i&gt;</p><p>&amp;</p>')
   })
 
-  it('it should leave the node alone when the string is empty', function () {
-    expect(sizlate.render('<p>old</p>', { p: '' })).toEqual('<p>old</p>')
+  it('it should take out the old text when the string is empty', function () {
+    expect(sizlate.render('<p>old</p>', { p: '' })).toEqual('<p></p>')
+    expect(sizlate.render('<input value="old">', { input: '' })).toMatch(/^<input value(="")?>$/)
   })
 })
 
