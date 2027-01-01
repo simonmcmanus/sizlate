@@ -50,6 +50,10 @@ exports.append = function ($parent, $node) {
   return $parent.appendChild($node)
 }
 
+exports.before = function ($node, $newNode) {
+  return $node.parentNode.insertBefore($newNode, $node)
+}
+
 exports.parent = function ($node) {
   return $node.parentNode
 }
