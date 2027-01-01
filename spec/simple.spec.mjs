@@ -150,10 +150,40 @@ describe('When given a value to edit', function () {
   })
 })
 
-describe('When given a text value', function () {
+describe('When given innerText', function () {
   it('it should escape HTML values', function () {
-    // // var out = sizlate.render('<div class="one"></div>', {'.one': { 'innerHTML': 'Well this is a little <b>awkward</b>'}});
-    // // var expected = '<div class="one">Well this is a little &lt;b&gt;awkward&lt;/b&gt;</div>';
-    // expect(expected).toEqual(out);
+    var out = sizlate.render('<div class="one"></div>', { '.one': { innerText: 'a <b>bold</b> move' } })
+    expect(out).toEqual('<div class="one">a &lt;b&gt;bold&lt;/b&gt; move</div>')
+  })
+
+  it('it should empty the node when given an empty string', function () {
+    expect(sizlate.render('<p>old</p>', { p: { innerText: '' } })).toEqual('<p></p>')
+  })
+})
+
+describe('When given a plain string', function () {
+  it('it should add it as text, and escape any HTML', function () {
+    expect(sizlate.render('<p></p>', { p: 'a <b>bold</b> move' })).toEqual('<p>a &lt;b&gt;bold&lt;/b&gt; move</p>')
+  })
+
+  it('it should do the same in a list', function () {
+    expect(sizlate.render('<p></p>', { p: ['<i>', '&'] })).toEqual('<p>&lt;i&gt;</p><p>&amp;</p>')
+  })
+
+  it('it should take out the old text when the string is empty', function () {
+    expect(sizlate.render('<p>old</p>', { p: '' })).toEqual('<p></p>')
+    expect(sizlate.render('<input value="old">', { input: '' })).toMatch(/^<input value(="")?>$/)
+  })
+})
+
+describe('When given innerHTML', function () {
+  it('it should add it as HTML', function () {
+    expect(sizlate.render('<p></p>', { p: { innerHTML: 'a <b>bold</b> move' } })).toEqual('<p>a <b>bold</b> move</p>')
+  })
+})
+
+describe('When given no selectors', function () {
+  it('it should return what it was given', function () {
+    expect(sizlate.render('<p>old</p>')).toEqual('<p>old</p>')
   })
 })
