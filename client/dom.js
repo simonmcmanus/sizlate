@@ -1,46 +1,52 @@
 'use strict'
 
-var newValue = require('../lib/new-value')
+// The browser's version of server/dom.js.
 
 exports.load = function (html) {
-  var template = document.createElement('div')
+  // The contents of a template element are inert: images aren't fetched and their handlers don't run.
+  // It also keeps elements such as <tr>, which a div throws away.
+  var template = document.createElement('template')
   template.innerHTML = html.trim()
-  return template
+  return template.content
 }
 
-exports.init = function (str) {
-  return str
+// what render gives back: the same type that it was given.
+exports.output = function ($root, isString) {
+  if (!isString) {
+    return $root
+  }
+  var template = document.createElement('template')
+  template.content.appendChild($root)
+  return template.innerHTML
 }
 
-exports.find = function ($domNode, selector) {
-  return $domNode.querySelectorAll(selector)
+// returns an array of single nodes.
+exports.find = function ($node, selector) {
+  // querySelectorAll doesn't take '> a' on its own, as cheerio does. Anything in quotes or brackets is skipped.
+  var scoped = selector.replace(/"[^"]*"|'[^']*'|\((?:[^()]|\([^()]*\))*\)|(^|,)\s*(?=>)/g, function (match, start) {
+    return start === undefined ? match : match + ':scope '
+  })
+  return Array.from($node.querySelectorAll(scoped))
 }
 
-// only available in the browser
-exports.getMarkup = function ($page) {
-  var container = document.createElement('div')
-  container.appendChild($page.cloneNode(true))
-  return container.innerHTML
+exports.getMarkup = function ($node) {
+  return $node.innerHTML
 }
 
 exports.setMarkup = function ($node, markup) {
   $node.innerHTML = markup
 }
 
-exports.get = function (item) {
-  return item
+// textContent and not innerText, which turns new lines into <br> and depends on the styles of the page.
+exports.getText = function ($node) {
+  return $node.textContent
 }
 
-exports.getHTML = function ($node) {
-  return $node.innerHTML
-}
-
-// null removes the attribute, and undefined leaves it alone, as cheerio does.
-exports.setAttribute = function ($node, attribute, value) {
-  if (value === null) {
-    $node.removeAttribute(attribute)
-  } else if (value !== undefined) {
-    $node.setAttribute(attribute, value)
+exports.setText = function ($node, text) {
+  $node.textContent = text
+  // As with an input, below.
+  if ($node.tagName === 'TEXTAREA') {
+    $node.value = text
   }
 }
 
@@ -49,49 +55,42 @@ exports.getAttribute = function ($node, attribute) {
   return value === null ? undefined : value
 }
 
+// null removes the attribute, and undefined leaves it alone.
+exports.setAttribute = function ($node, attribute, value) {
+  if (value === null) {
+    $node.removeAttribute(attribute)
+  } else if (value !== undefined) {
+    $node.setAttribute(attribute, value)
+    // Once someone has typed into an input, its value attribute no longer changes what it shows.
+    if (attribute === 'value' && $node.tagName === 'INPUT' && $node.type !== 'file') {
+      $node.value = value
+    }
+    if (attribute === 'selected' && $node.tagName === 'OPTION') {
+      $node.selected = true
+    }
+  }
+}
+
 exports.addClass = function ($node, className) {
-  if (typeof className !== 'string') return
-  className.split(/\s+/).filter(Boolean).forEach(function (name) {
-    $node.classList.add(name)
-  })
-}
-
-exports.clone = function ($node) {
-  return $node.cloneNode(true)
-}
-
-exports.append = function ($parent, $node) {
-  return $parent.appendChild($node)
-}
-
-exports.before = function ($node, $newNode) {
-  return $node.parentNode.insertBefore($newNode, $node)
-}
-
-exports.parent = function ($node) {
-  return $node.parentNode
+  if (className && typeof className === 'string') {
+    className.split(/\s+/).filter(Boolean).forEach(function (name) {
+      $node.classList.add(name)
+    })
+  }
 }
 
 exports.getTag = function ($node) {
   return $node.tagName.toUpperCase()
 }
 
-// textContent and not innerText, which turns new lines into <br> and depends on the styles of the page.
-exports.getText = function ($node) {
-  return $node.textContent
+exports.clone = function ($node) {
+  return $node.cloneNode(true)
 }
 
-exports.setText = function ($node, value) {
-  $node.textContent = value
-  return $node
+exports.before = function ($node, $newNode) {
+  $node.parentNode.insertBefore($newNode, $node)
 }
 
-exports.query = function ($node, selector) {
-  return $node.querySelector(selector)
-}
-
-
-exports.newValue = function ($node, selectors) {
-  var newText = newValue(exports.getText($node), selectors)
-  if (newText !== undefined && newText !== null) exports.setText($node, newText)
+exports.remove = function ($node) {
+  $node.remove()
 }

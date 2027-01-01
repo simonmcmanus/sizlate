@@ -1,88 +1,114 @@
+'use strict'
+
+// Every function here has a twin in client/dom.js, which the browser build uses instead.
 var cheerio = require('cheerio')
 
-var newValue = require('../lib/new-value')
+var parse = function (html) {
+  return cheerio.load(html, { xml: { xmlMode: false, encodeEntities: 'utf8' } }, false).root()
+}
+
+// Text inside these is written out as it is, so it has to be escaped first. A noscript matters most, as
+// its contents are read as HTML when JavaScript is off.
+var notEscaped = 'noscript, iframe, noembed, noframes'
+
+var eachTextIn = function ($nodes, change) {
+  $nodes.contents().each(function (_, child) {
+    if (child.type === 'text') {
+      child.data = change(child.data)
+    }
+  })
+}
+
+// The parser leaves entities in a textarea alone, and they would then be escaped a second time.
+// This checks first, in case a later version of the parser puts that right.
+var leavesTextareas = parse('<textarea>&amp;</textarea>').text() !== '&'
+var decode = function (text) {
+  return parse('<title>' + text.replace(/</g, '&lt;') + '</title>').text()
+}
 
 // Cheerio's default parser drops the doctype, html, head and body unless told that it has a whole page.
-// This one keeps whatever is in the template.
+// This one keeps whatever is in the template, and leaves characters such as é as they are.
 exports.load = function (str) {
-  return cheerio.load(str, { xml: { xmlMode: false } }, false).root()
+  var $root = parse(str)
+  if (leavesTextareas) {
+    eachTextIn($root.find('textarea'), decode)
+  }
+  return $root
 }
 
-exports.find = function ($item, selector) {
-  // returns an array of single nodes, as the browser does.
-  var $found = $item.find(selector)
-  return $found.toArray().map(function (_, i) { return $found.eq(i) })
+// what render gives back.
+exports.output = function ($root, isString) {
+  var $escape = $root.find(notEscaped).addBack(notEscaped)
+  if ($escape.length > 0 && !isString) {
+    // The node belongs to the caller, so escape a copy.
+    $root = $root.clone()
+    $escape = $root.find(notEscaped).addBack(notEscaped)
+  }
+  eachTextIn($escape, function (text) {
+    return text.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+  })
+  // A node that was passed in comes back as itself, and not only what is inside it.
+  return isString ? $root.html() : $root.toString()
 }
 
-// jqueryify node
-exports.get = function (item) {
-  return item
+// returns an array of single nodes.
+exports.find = function ($node, selector) {
+  var $found = $node.find(selector)
+  return $found.toArray().map(function (_, i) {
+    return $found.eq(i)
+  })
 }
 
-exports.init = function (item) {
-  return cheerio.load(item, null, false)
-}
-
-exports.setMarkup = function ($node, html) {
-  $node.html(html)
-}
-
-exports.getHTML = function ($node) {
+exports.getMarkup = function ($node) {
   return $node.html()
 }
 
-exports.setAttribute = function ($node, attribute, value) {
-  $node.attr(attribute, value)
-}
-
-exports.getAttribute = function ($node, attribute) {
-  return $node.attr(attribute)
-}
-
-exports.addClass = function ($node, className) {
-  $node.addClass(className)
-}
-
-exports.addClass = function ($node, className) {
-  $node.addClass(className)
-}
-
-exports.clone = function ($node) {
-  return $node.clone()
-}
-
-exports.append = function ($parent, $node) {
-  return $parent.append($node)
-}
-
-exports.before = function ($node, $newNode) {
-  return $node.before($newNode)
-}
-
-exports.parent = function ($node) {
-  return $node.parent()
+exports.setMarkup = function ($node, markup) {
+  // As in a browser, what goes into a script or style is not read as HTML.
+  if (/^(script|style)$/i.test($node[0].name)) {
+    $node.text(String(markup))
+  } else {
+    $node.empty().append(exports.load(String(markup)).contents())
+  }
 }
 
 exports.getText = function ($node) {
   return $node.text()
 }
 
+exports.setText = function ($node, text) {
+  $node.text(String(text))
+}
+
+exports.getAttribute = function ($node, attribute) {
+  return $node.attr(attribute)
+}
+
+// null removes the attribute, and undefined leaves it alone.
+exports.setAttribute = function ($node, attribute, value) {
+  if (value !== undefined) {
+    $node.attr(attribute, value === null ? null : String(value))
+  }
+}
+
+exports.addClass = function ($node, className) {
+  if (className && typeof className === 'string') {
+    $node.addClass(className)
+  }
+}
+
 exports.getTag = function ($node) {
-  return $node[0] && $node[0].name.toUpperCase()
+  return $node[0].name.toUpperCase()
 }
 
-exports.setText = function ($node, value) {
-  return $node.text(value)
+exports.clone = function ($node) {
+  return $node.clone()
 }
 
-exports.query = function ($node, selector) {
-  return $node.find(selector)
+exports.before = function ($node, $newNode) {
+  $node.before($newNode)
 }
 
-exports.newValue = function ($node, selectors) {
-  $node.each(function (i, node) {
-    const $subNode = $node._root.find(node)    
-     var newText = newValue(exports.getText($subNode), selectors)
-     if (newText !== undefined && newText !== null) exports.setText($subNode, newText)
-  })
+exports.remove = function ($node) {
+  $node.remove()
 }

@@ -9,6 +9,10 @@ describe('classifyKeys', function () {
     expect(sizlate.classifyKeys({ name: 'Ann' })).toEqual({ '.name': 'Ann' })
   })
 
+  it('should give an empty object for a missing row', function () {
+    expect(sizlate.classifyKeys([null, { name: 'Bob' }])).toEqual([{}, { '.name': 'Bob' }])
+  })
+
   it('should give the data back when the option is off', function () {
     var data = [{ name: 'Ann' }]
     expect(sizlate.classifyKeys(data, { classifyKeys: false })).toBe(data)
